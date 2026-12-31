@@ -29,12 +29,25 @@ def ai_first(prices):
 
 def check_input(func, args):
     # Gọi func(*args) rồi báo tham số đầu tiên bị sửa (đếm từ 1), hoặc "giữ nguyên dữ liệu".
-    before = list(args)
-    func(*args)
-    for position, (old, new) in enumerate(zip(before, args)):
+    before = []
+    for arg in args:
+        if isinstance(arg, list):
+            before.append(list(arg))
+        elif isinstance(arg, dict):
+            before.append(dict(arg))
+        else:
+            before.append(arg)
+
+    suffix = ""
+    try:
+        func(*args)
+    except Exception as exc:
+        suffix = f" (hàm báo {type(exc).__name__})"
+
+    for position, (old, new) in enumerate(zip(before, args), start=1):
         if old != new:
-            return f"sửa tham số thứ {position}: {old} → {new}"
-        return "giữ nguyên dữ liệu"
+            return f"sửa tham số thứ {position}: {old} → {new}{suffix}"
+    return "giữ nguyên dữ liệu" + suffix
 
 
 if __name__ == "__main__":
